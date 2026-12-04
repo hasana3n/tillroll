@@ -17,7 +17,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <!-- Class-based enums: behaviour-carrying ESC/POS code maps (2D families, code tables, barcode
          systems, status requests) as objects instead of magic-number switches. -->
-    <PackageReference Include="Ardalis.SmartEnum" Version="8.2.0" />
+    <PackageReference Include="Ardalis.SmartEnum" Version="9.0.0" />
     <!-- Barcode/QR matrix generation (managed only — drawn via the rendering abstraction). -->
     <PackageReference Include="QRCoder" Version="1.8.0" />
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
