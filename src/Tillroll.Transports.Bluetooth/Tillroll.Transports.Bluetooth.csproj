@@ -33,7 +33,7 @@
   <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
     <Compile Remove="Windows\**" />
     <!-- Pinned to the version Avalonia.FreeDesktop 12.0.4 uses, so the desktop app loads one copy. -->
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.92.0" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
   </ItemGroup>
 
   <ItemGroup>
