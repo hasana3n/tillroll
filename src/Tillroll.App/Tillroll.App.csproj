@@ -19,6 +19,7 @@
     <!-- The Monitor's test-job generator uses the ESCPOS_NET EPSON emitter (pure managed byte
          building; the native serial/USB printers live in the desktop head's transports). -->
     <PackageReference Include="ESCPOS_NET" Version="3.0.0" />
+    <PackageReference Include="System.IO.Ports" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
