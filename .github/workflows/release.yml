@@ -1,20 +1,9 @@
-name: Release
-
-# Builds self-contained desktop apps for Windows, Linux and macOS, packs the NuGet libraries, and
-# publishes everything to a GitHub Release. Trigger by pushing a tag like `v1.2.3`, or run manually
-# (workflow_dispatch) to just build artifacts.
-#
-# Publishing the libraries is opt-in: set the repository variable PUBLISH_NUGET to "true" (and the
-# NUGET_USER secret for nuget.org trusted publishing). Until then only the apps are released.
-
+name: Desktop 1.0.2
 on:
   push:
-    tags: ['v*']
-  workflow_dispatch:
-
+    branches: [release/desktop-1.0.2]
 permissions:
-  contents: write
-
+  contents: read
 jobs:
   build:
     name: Build ${{ matrix.rid }}
@@ -31,18 +20,13 @@ jobs:
           - { rid: osx-arm64, os: macos-latest,  kind: app,   publish: "-p:PublishSingleFile=false" }
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: 11ae15b0645ed070002568dd25ca97a159bf5546
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-
-      - name: Determine version
-        id: ver
-        shell: bash
-        run: |
-          VER=1.0.0
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then VER="${GITHUB_REF_NAME#v}"; fi
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Publish (self-contained)
         run: >
@@ -51,7 +35,7 @@ jobs:
           -r ${{ matrix.rid }}
           --self-contained true
           ${{ matrix.publish }}
-          -p:Version=${{ steps.ver.outputs.version }}
+          -p:Version=1.0.2
           -o publish/${{ matrix.rid }}
 
       - name: Add the licences beside the app
@@ -74,7 +58,7 @@ jobs:
         if: matrix.kind == 'app'
         run: |
           chmod +x scripts/make-macos-app.sh
-          scripts/make-macos-app.sh publish/${{ matrix.rid }} dist "${{ steps.ver.outputs.version }}"
+          scripts/make-macos-app.sh publish/${{ matrix.rid }} dist "1.0.2"
           ditto -c -k --keepParent dist/Tillroll.app Tillroll-${{ matrix.rid }}.zip
 
       - uses: actions/upload-artifact@v7
@@ -83,129 +67,69 @@ jobs:
           path: |
             Tillroll-${{ matrix.rid }}.zip
             Tillroll-${{ matrix.rid }}.tar.gz
-          if-no-files-found: ignore
+          if-no-files-found: error
 
-  pack:
-    name: Pack NuGet libraries
+  publish:
+    name: Verify archives and publish v1.0.2
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - name: Determine version
-        id: ver
-        shell: bash
-        run: |
-          VER=1.0.0
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then VER="${GITHUB_REF_NAME#v}"; fi
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
-
-      # The packable libraries don't need the browser head, so pack each individually (no wasm workload).
-      - name: Pack
-        shell: bash
-        run: |
-          for proj in Abstractions Core Rendering.Skia Rendering.ImageSharp Transports Transports.Bluetooth Controls; do
-            dotnet pack "src/Tillroll.$proj/Tillroll.$proj.csproj" \
-              -c Release -p:Version=${{ steps.ver.outputs.version }} -o packages
-          done
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: nupkg
-          path: |
-            packages/*.nupkg
-            packages/*.snupkg
-
-  publish-nuget:
-    name: Publish to NuGet.org
-    needs: pack
-    runs-on: ubuntu-latest
-    # Only publish for real version tags (v*), never on a manual workflow_dispatch dry run, and only once the
-    # repository opts in (variable PUBLISH_NUGET = true).
-    if: startsWith(github.ref, 'refs/tags/') && vars.PUBLISH_NUGET == 'true'
-    # Scopes the OIDC token to this environment; also lets you add a manual approval gate in
-    # Settings → Environments → release before anything reaches nuget.org.
-    environment: release
+    needs: build
     permissions:
-      id-token: write   # required: mints the GitHub OIDC token for NuGet Trusted Publishing
-      contents: read
+      contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
       - uses: actions/download-artifact@v8
         with:
-          name: nupkg
           path: packages
-
-      # Exchanges the GitHub OIDC token for a short-lived (1 h) nuget.org API key. No stored key.
-      # NUGET_USER is your nuget.org profile name (NOT your email); set it as a repo/environment secret.
-      - name: NuGet login (OIDC → short-lived API key)
-        id: login
-        uses: NuGet/login@v1
-        with:
-          user: ${{ secrets.NUGET_USER }}
-
-      # Pushing *.nupkg also pushes each matching *.snupkg symbol package automatically.
-      - name: Push packages
-        run: >
-          dotnet nuget push "packages/*.nupkg"
-          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate
-
-  publish-github-packages:
-    name: Publish to GitHub Packages
-    needs: pack
-    runs-on: ubuntu-latest
-    # Real version tags only. nuget.org stays the main feed; this mirror is what lists the packages
-    # in the repository's "Packages" sidebar (linked through the RepositoryUrl in each .nuspec).
-    if: startsWith(github.ref, 'refs/tags/') && vars.PUBLISH_NUGET == 'true'
-    permissions:
-      packages: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: nupkg
-          path: packages
-
-      # GitHub Packages has no symbol server, so push only the .nupkg files.
-      - name: Push packages
-        run: >
-          dotnet nuget push "packages/*.nupkg"
-          --api-key ${{ secrets.GITHUB_TOKEN }}
-          --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
-          --no-symbols
-          --skip-duplicate
-
-  release:
-    name: Create GitHub Release
-    needs: [build, pack]
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-
-      - name: List artifacts
-        run: find artifacts -type f
-
-      - uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            artifacts/*/Tillroll-*.zip
-            artifacts/*/Tillroll-*.tar.gz
-          # Notes come from CHANGELOG.md, written into the release by hand; don't overwrite them.
-          generate_release_notes: false
-          fail_on_unmatched_files: false
+          merge-multiple: true
+      - name: Check package contents and record checksums
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile, tarfile, plistlib
+          with zipfile.ZipFile("Tillroll-win-x64.zip") as z:
+              assert z.testzip() is None
+              assert z.read("Tillroll.exe")[:2] == b"MZ"
+              assert z.getinfo("LibUsbDotNet.dll").file_size > 0
+          with tarfile.open("Tillroll-linux-x64.tar.gz") as t:
+              files = {f.name.removeprefix("./"): f for f in t}
+              assert files["Tillroll"].mode & 0o111
+              assert t.extractfile(files["Tillroll"]).read(4) == bytes.fromhex("7f454c46")
+              assert files["LibUsbDotNet.dll"].size > 0
+          for arch in ("arm64", "x64"):
+              with zipfile.ZipFile(f"Tillroll-osx-{arch}.zip") as z:
+                  assert z.testzip() is None
+                  assert z.getinfo("Tillroll.app/Contents/MacOS/Tillroll").file_size > 0
+                  info = plistlib.loads(z.read("Tillroll.app/Contents/Info.plist"))
+                  assert info["CFBundleShortVersionString"] == "1.0.2"
+          PY
+          sha256sum Tillroll-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish desktop packages only
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > ../notes.md <<'NOTES'
+          This maintenance release updates the desktop rendering, QR code and serial printing dependencies. The portable downloads include the .NET runtime.
+          
+          ### Changes
+          
+          - Updated Avalonia to 12.2.2, QRCoder to 1.9.0 and System.IO.Ports to 11.0.1.
+          - Updated ImageSharp to 3.2.1 and included the assembly-scoped community licence for source builds.
+          - Added a [status byte decoder](https://hasana3n.github.io/tillroll/esc-pos-status-decoder/), [Bluetooth setup guide](https://hasana3n.github.io/tillroll/bluetooth-printer-emulator/) and [Python and Node.js printing examples](https://hasana3n.github.io/tillroll/esc-pos-tcp-9100/).
+          
+          ### Desktop downloads
+          
+          | Platform | Download | Start |
+          | --- | --- | --- |
+          | Windows x64 | [ZIP](https://github.com/hasana3n/tillroll/releases/download/v1.0.2/Tillroll-win-x64.zip) | Extract the folder and run Tillroll.exe |
+          | Linux x64 | [tar.gz](https://github.com/hasana3n/tillroll/releases/download/v1.0.2/Tillroll-linux-x64.tar.gz) | Extract and run ./Tillroll |
+          | macOS Apple silicon | [ZIP](https://github.com/hasana3n/tillroll/releases/download/v1.0.2/Tillroll-osx-arm64.zip) | Extract and open Tillroll.app |
+          | macOS Intel | [ZIP](https://github.com/hasana3n/tillroll/releases/download/v1.0.2/Tillroll-osx-x64.zip) | Extract and open Tillroll.app |
+          
+          Keep LibUsbDotNet.dll beside the Windows and Linux executables. The Windows build is unsigned and the Mac bundles are ad-hoc signed without notarization. SHA256SUMS.txt contains the archive checksums.
+          
+          [Full changes since 1.0.1](https://github.com/hasana3n/tillroll/compare/v1.0.1...v1.0.2)
+          NOTES
+          gh release create v1.0.2 Tillroll-* SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target 11ae15b0645ed070002568dd25ca97a159bf5546 --title "Tillroll 1.0.2" --notes-file ../notes.md --latest
