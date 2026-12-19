@@ -45,8 +45,6 @@ jobs:
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Publish (self-contained)
-        env:
-          SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
         run: >
           dotnet publish src/Tillroll.App.Desktop/Tillroll.App.Desktop.csproj
           -c Release
@@ -106,8 +104,6 @@ jobs:
 
       # The packable libraries don't need the browser head, so pack each individually (no wasm workload).
       - name: Pack
-        env:
-          SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
         shell: bash
         run: |
           for proj in Abstractions Core Rendering.Skia Rendering.ImageSharp Transports Transports.Bluetooth Controls; do
