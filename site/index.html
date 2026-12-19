@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tillroll — a virtual receipt printer</title>
+<title>Tillroll — Free ESC/POS thermal printer emulator</title>
 <meta name="description" content="Tillroll is a free, open-source virtual ESC/POS receipt printer. Print from your app or phone over Bluetooth, TCP, serial or USB and see every receipt dot for dot.">
 <meta name="theme-color" content="#141416">
-<meta property="og:title" content="Tillroll — a virtual receipt printer">
+<link rel="canonical" href="https://hasana3n.github.io/tillroll/">
+<meta property="og:url" content="https://hasana3n.github.io/tillroll/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Tillroll — Free ESC/POS thermal printer emulator">
 <meta property="og:description" content="Print from your app or phone and see every receipt dot for dot. Windows, Linux, macOS and the browser.">
-<meta property="og:image" content="img/tillroll-window.png">
+<meta property="og:image" content="https://hasana3n.github.io/tillroll/img/tillroll-window.png">
 <link rel="icon" href="img/tillroll-app-icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/tillroll-app-icon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,12 +120,12 @@
     <section class="hero">
       <div>
         <h1>A receipt printer that lives on your screen.</h1>
-        <p class="lead">Print from your app or phone over Bluetooth, TCP, serial or USB, and see every receipt dot for dot.</p>
+        <p class="lead">Test ESC/POS receipts without a thermal printer. Print from a phone over Bluetooth or connect your POS app over TCP, serial or USB.</p>
         <div class="actions">
           <a class="button primary" href="#download">Download</a>
           <a class="button" href="app/">Try it in the browser</a>
         </div>
-        <p class="meta">Free and open source (MIT) · Windows, Linux, macOS and the browser</p>
+        <p class="meta">In the browser, choose <strong>Print a sample</strong> to see your first receipt. No setup required.</p>
       </div>
       <div class="slip" aria-hidden="true">
         <div class="head"></div>
@@ -150,7 +153,7 @@
       <div class="steps">
         <div>
           <h3>Connect</h3>
-          <p>It listens on TCP port <code>9100</code> as soon as it starts. Serial, USB and Bluetooth are a click away.</p>
+          <p>The desktop app listens on TCP port <code>9100</code> at startup. Browser TCP needs a <a href="https://github.com/hasana3n/tillroll/blob/main/docs/Browser-App.md">relay</a>.</p>
         </div>
         <div>
           <h3>Print</h3>
