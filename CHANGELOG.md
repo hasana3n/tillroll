@@ -4,6 +4,16 @@ All notable changes to Tillroll are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-20
+
+This maintenance release updates the desktop rendering, QR code and serial printing dependencies. The portable downloads include the .NET runtime.
+
+### Changes
+
+- Updated Avalonia to 12.2.2, QRCoder to 1.9.0 and System.IO.Ports to 11.0.1.
+- Updated ImageSharp to 3.2.1 and included the assembly-scoped community licence for source builds.
+- Added a [status byte decoder](https://hasana3n.github.io/tillroll/esc-pos-status-decoder/), [Bluetooth setup guide](https://hasana3n.github.io/tillroll/bluetooth-printer-emulator/) and [Python and Node.js printing examples](https://hasana3n.github.io/tillroll/esc-pos-tcp-9100/).
+
 ## [1.0.1] - 2026-10-23
 
 Maintenance release: the downloads now match the latest code.
@@ -51,5 +61,6 @@ The first release under the Tillroll name. Tillroll builds on
 - Disconnected TCP clients are cleaned up, and the serial reader no longer spins the CPU.
 - Several senders printing at once no longer interleave their jobs: each sender owns the printer for its job.
 
+[1.0.2]: https://github.com/hasana3n/tillroll/releases/tag/v1.0.2
 [1.0.1]: https://github.com/hasana3n/tillroll/releases/tag/v1.0.1
 [1.0.0]: https://github.com/hasana3n/tillroll/releases/tag/v1.0.0
