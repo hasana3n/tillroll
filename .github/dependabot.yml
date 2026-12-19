@@ -10,10 +10,9 @@ updates:
       dotnet:
         patterns: ["Microsoft.*", "System.*"]
     ignore:
-      # From ImageSharp 3.2 / ImageSharp.Drawing 2.2 the Six Labors packages need a licence key to build.
-      # Stay on the last versions that don't (ImageSharp 3.1.x and 2.1.x, ImageSharp.Drawing 2.1.x).
+      # Keep ImageSharp on 3.2.x and Drawing on 2.1.x until the next coordinated upgrade.
       - dependency-name: "SixLabors.ImageSharp"
-        versions: [">= 3.2.0"]
+        versions: [">= 3.3.0"]
       - dependency-name: "SixLabors.ImageSharp.Drawing"
         versions: [">= 2.2.0"]
       # Avalonia pins SkiaSharp and HarfBuzzSharp; move to a new major only together with Avalonia.
