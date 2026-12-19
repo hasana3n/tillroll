@@ -7,6 +7,18 @@ Build and run every head from source, and run the test suites.
 Requires the .NET 10 SDK (and the `wasm-tools` workload for the browser head:
 `dotnet workload install wasm-tools`).
 
+### ImageSharp build licence
+
+The repository includes an assembly-scoped [Six Labors community licence](https://licensing.sixlabors.com/)
+in `sixlabors.lic`. Leave it at the repository root for local and CI builds. No secret is required.
+It covers `Tillroll.Rendering.ImageSharp` and `Tillroll.Transports` and expires on 18 March 2028.
+
+Maintainers should renew during the final 90 days using the original email address and the exact
+assembly names. If a project is renamed or starts referencing ImageSharp directly, check its coverage.
+Only commit a replacement explicitly approved for public distribution.
+
+### Run a project
+
 ```sh
 # Desktop app (Windows / macOS / Linux)
 dotnet run --project src/Tillroll.App.Desktop
