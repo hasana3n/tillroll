@@ -23,8 +23,6 @@ jobs:
         run: dotnet restore Tillroll.slnx
 
       - name: Build
-        env:
-          SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
         run: dotnet build Tillroll.slnx -c Release --no-restore
 
       - name: Test

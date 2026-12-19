@@ -9,14 +9,13 @@ Requires the .NET 10 SDK (and the `wasm-tools` workload for the browser head:
 
 ### ImageSharp build licence
 
-ImageSharp 3.2.1 checks for a [Six Labors licence](https://licensing.sixlabors.com/) at build time.
-For a local build, set the `SixLaborsLicenseKey` environment variable through your secret manager
-or place `sixlabors.lic` at the repository root. Keep the key out of source control and logs.
+The repository includes an assembly-scoped [Six Labors community licence](https://licensing.sixlabors.com/)
+in `sixlabors.lic`. Leave it at the repository root for local and CI builds. No secret is required.
+It covers `Tillroll.Rendering.ImageSharp` and `Tillroll.Transports` and expires on 18 March 2028.
 
-For GitHub Actions, store the key in the repository secret `SIXLABORS_LICENSE_KEY`.
-Dependabot pull requests use a separate Dependabot secret with the same name. Fork pull requests
-cannot access repository secrets. Review outside contributions before testing them in a trusted build.
-The desktop downloads do not need a build key.
+Maintainers should renew during the final 90 days using the original email address and the exact
+assembly names. If a project is renamed or starts referencing ImageSharp directly, check its coverage.
+Only commit a replacement explicitly approved for public distribution.
 
 ### Run a project
 
