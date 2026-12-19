@@ -7,6 +7,19 @@ Build and run every head from source, and run the test suites.
 Requires the .NET 10 SDK (and the `wasm-tools` workload for the browser head:
 `dotnet workload install wasm-tools`).
 
+### ImageSharp build licence
+
+ImageSharp 3.2.1 checks for a [Six Labors licence](https://licensing.sixlabors.com/) at build time.
+For a local build, set the `SixLaborsLicenseKey` environment variable through your secret manager
+or place `sixlabors.lic` at the repository root. Keep the key out of source control and logs.
+
+For GitHub Actions, store the key in the repository secret `SIXLABORS_LICENSE_KEY`.
+Dependabot pull requests use a separate Dependabot secret with the same name. Fork pull requests
+cannot access repository secrets. Review outside contributions before testing them in a trusted build.
+The desktop downloads do not need a build key.
+
+### Run a project
+
 ```sh
 # Desktop app (Windows / macOS / Linux)
 dotnet run --project src/Tillroll.App.Desktop
