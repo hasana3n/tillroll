@@ -23,7 +23,8 @@ Security problems are different: please report them privately, as described in [
 ## Building and testing
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). The browser version also needs the
-`wasm-tools` workload (`dotnet workload install wasm-tools`).
+`wasm-tools` workload (`dotnet workload install wasm-tools`). For a full build, set up the
+[ImageSharp build licence](docs/Building-and-Testing.md#imagesharp-build-licence).
 
 ```sh
 git clone https://github.com/hasana3n/tillroll.git
