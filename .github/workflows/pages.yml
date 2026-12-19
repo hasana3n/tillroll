@@ -33,6 +33,8 @@ jobs:
       # Trimming stays off for the WASM publish (Ardalis.SmartEnum trips the IL trimmer), and Pages
       # can't serve the precompressed .br/.gz copies, so skip generating them.
       - name: Publish the browser app
+        env:
+          SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
         run: >
           dotnet publish src/Tillroll.App.Browser/Tillroll.App.Browser.csproj
           -c Release
