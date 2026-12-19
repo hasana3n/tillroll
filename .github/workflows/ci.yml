@@ -11,6 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test the ESC/POS status decoder
+        run: node --test scripts/status-decoder.test.mjs
+
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESC/POS status byte decoder for DLE EOT | Tillroll</title>
+  <meta name="description" content="Decode a one-byte ESC/POS status reply in hex. Check printer, cover, drawer, error and paper flags against Tillroll’s DLE EOT responses.">
+  <link rel="canonical" href="https://hasana3n.github.io/tillroll/esc-pos-status-decoder/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tillroll">
+  <meta property="og:title" content="ESC/POS status byte decoder for DLE EOT | Tillroll">
+  <meta property="og:description" content="Decode a one-byte ESC/POS status reply in hex. Check printer, cover, drawer, error and paper flags against Tillroll’s DLE EOT responses.">
+  <meta property="og:url" content="https://hasana3n.github.io/tillroll/esc-pos-status-decoder/">
+  <meta property="og:image" content="https://hasana3n.github.io/tillroll/img/tillroll-monitor.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../img/tillroll-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+  <header>
+    <a href="../"><img src="../img/tillroll-lockup-dark.svg" alt="Tillroll home"></a>
+    <nav aria-label="Main"><a href="../app/">Demo</a><a href="../#download">Download</a><a href="https://github.com/hasana3n/tillroll">GitHub</a></nav>
+  </header>
+  <main>
+    <article>
+      <div class="eyebrow">Developer tool</div>
+      <h1>ESC/POS status byte decoder</h1>
+      <p class="lead">Which flag did your receipt printer set? Pick the <code>DLE EOT</code> request you sent and enter the reply in hex. This tool runs locally in your browser.</p>
+      <section class="tool" aria-label="Decode a reply">
+        <div class="fields">
+          <label>Request
+            <select id="query">
+              <option value="1">1 — Printer and drawer</option>
+              <option value="2" selected>2 — Offline cause</option>
+              <option value="3">3 — Error cause</option>
+              <option value="4">4 — Paper sensor</option>
+            </select>
+          </label>
+          <label>Reply (hex)
+            <input id="byte" value="16" maxlength="16" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="output" role="status" aria-live="polite" aria-atomic="true">
+          <span id="command"></span>
+          <b id="meaning">Enable JavaScript to decode a reply</b>
+          <span id="bits"></span>
+        </div>
+        <div class="examples">
+          Try a reply
+          <a href="?q=1&amp;byte=16">Drawer open</a>
+          <a href="?q=2&amp;byte=16">Cover open</a>
+          <a href="?q=4&amp;byte=1E">Low paper</a>
+          <a href="?q=4&amp;byte=7E">Paper out</a>
+        </div>
+        <a id="share" hidden>Permalink to this reply</a>
+      </section>
+      <script type="module" src="form.js"></script>
+      <h2>Why does 0x16 mean two different things?</h2>
+      <p>The command selects the meaning of each bit. Send <code>10 04 02</code> and a reply of <code>16</code> means the cover is open. Send <code>10 04 01</code> and the same byte means the drawer is open while the printer is online. Both replies have bit 2 set.</p>
+      <p>These values follow <a href="https://github.com/hasana3n/tillroll/blob/main/src/Tillroll.Core/Emulator/StatusByteBuilder.cs">Tillroll’s status implementation</a>. Physical models can differ. If the reply looks unexpected, check the request number, whether the log uses decimal or hex, and whether a four-byte Automatic Status Back message arrived first.</p>
+      <h2>Reproduce a paper-out report</h2>
+      <ol>
+        <li>Start <a href="../#download">Tillroll desktop</a> and use the <a href="../esc-pos-tcp-9100/#python">Python status example</a> to send <code>10 04 04</code>.</li>
+        <li>With a full roll, expect <code>12</code>. In the <strong>Printer</strong> panel, set the roll to near end and query again for <code>1E</code>.</li>
+        <li>Set paper to out and repeat. Tillroll reports <code>7E</code> because both sensor pairs are set. Reset the paper state when you finish.</li>
+      </ol>
+    </article>
+    <aside>
+      <h2>Keep testing</h2>
+      <p><a href="../bluetooth-printer-emulator/">Bluetooth setup for Android and iPhone →</a></p>
+      <p><a href="../esc-pos-tcp-9100/">TCP printing with Python or Node.js →</a></p>
+      <p>Found a difference on real hardware? <a href="https://github.com/hasana3n/tillroll/issues/new/choose">Report the printer model and a sample job</a> with any customer details removed.</p>
+    </aside>
+  </main>
+  <footer>
+    <a href="../">Tillroll · Open-source ESC/POS printer emulator</a>
+    <a href="https://github.com/hasana3n/tillroll">View on GitHub</a>
+  </footer>
+</body>
+</html>

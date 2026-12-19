@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Bluetooth receipt printing on Android and iPhone | Tillroll</title>
+  <meta name="description" content="Turn a Windows or Linux PC into a Bluetooth ESC/POS printer emulator. Test Android SPP pairing, iPhone BLE service 18F0 and receipt layout without a printer.">
+  <link rel="canonical" href="https://hasana3n.github.io/tillroll/bluetooth-printer-emulator/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tillroll">
+  <meta property="og:title" content="Test Bluetooth receipt printing on Android and iPhone | Tillroll">
+  <meta property="og:description" content="Turn a Windows or Linux PC into a Bluetooth ESC/POS printer emulator. Test Android SPP pairing, iPhone BLE service 18F0 and receipt layout without a printer.">
+  <meta property="og:url" content="https://hasana3n.github.io/tillroll/bluetooth-printer-emulator/">
+  <meta property="og:image" content="https://hasana3n.github.io/tillroll/img/tillroll-window.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../img/tillroll-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+  <header>
+    <a href="../"><img src="../img/tillroll-lockup-dark.svg" alt="Tillroll home"></a>
+    <nav aria-label="Main"><a href="../app/">Demo</a><a href="../#download">Download</a><a href="https://github.com/hasana3n/tillroll">GitHub</a></nav>
+  </header>
+  <main>
+    <article>
+      <div class="eyebrow">Bluetooth printer emulator</div>
+      <h1>Test Bluetooth receipt printing on Android and iPhone</h1>
+      <p class="lead">Make a Windows or Linux computer act like a thermal printer. Send a receipt from your phone’s POS app and check the result on screen before you buy hardware.</p>
+      <p><a href="../#download">Download Tillroll desktop</a>, turn on Bluetooth, then open <strong>Connections</strong>. Pick the transport your app actually uses. The browser and macOS builds can preview receipts but cannot advertise a Bluetooth printer.</p>
+      <h2>Android with Bluetooth Classic (SPP)</h2>
+      <ol>
+        <li>Start <strong>Bluetooth (Android)</strong> in Tillroll. The computer becomes discoverable.</li>
+        <li>Open the phone’s Bluetooth settings, pair with the computer and confirm the matching pairing code on both devices.</li>
+        <li>In your POS app, select the paired computer and print a test order. For a custom RFCOMM client use the serial port UUID <code>00001101-0000-1000-8000-00805F9B34FB</code>.</li>
+      </ol>
+      <h2>iPhone, iPad and Android with BLE</h2>
+      <ol>
+        <li>Start <strong>Bluetooth LE (iPhone)</strong>. On Windows, the adapter must support the BLE peripheral role.</li>
+        <li>Scan inside your app for service <code>18F0</code>. Windows advertises the PC name. Use the service filter if your app cannot find a device named Tillroll.</li>
+        <li>Subscribe to notifications on <code>2AF0</code> for status replies. Send ESC/POS data to <code>2AF1</code> in chunks that fit your connection’s write limit.</li>
+      </ol>
+      <p>This route requires an app that supports the BLE printer profile. A system print dialog or an SDK locked to one vendor may never list the emulator. See the <a href="https://github.com/hasana3n/tillroll/blob/main/docs/Bluetooth.md">Bluetooth integration guide</a> for alternatives and code examples.</p>
+      <figure>
+        <img src="../img/tillroll-window.png" width="1822" height="1226" loading="lazy" alt="Tillroll desktop displaying two printed receipts and the arrivals board">
+        <figcaption>Use the arrivals board to compare consecutive test orders. This example shows the same receipt view over TCP.</figcaption>
+      </figure>
+      <h2>What should the first print look like?</h2>
+      <p>For a handheld printer, choose <strong>58 mm</strong> paper. Send a short order with one long item name and a total. Check line wrapping and whether the cut separates orders. If you control the bytes, try this small job in hex.</p>
+      <pre><code>1B 40 48 65 6C 6C 6F 0A 0A 0A 1D 56 00</code></pre>
+      <p>You should see <strong>Hello</strong> followed by a cut. If text arrives but status reads time out over BLE, check the notification subscription. Stop the Bluetooth listener after testing.</p>
+    </article>
+    <aside>
+      <h2>Keep testing</h2>
+      <p><a href="../esc-pos-status-decoder/">ESC/POS status decoder →</a></p>
+      <p><a href="../esc-pos-tcp-9100/">TCP printing with Python or Node.js →</a></p>
+      <p>Found a difference on real hardware? <a href="https://github.com/hasana3n/tillroll/issues/new/choose">Report the printer model and a sample job</a> with any customer details removed.</p>
+    </aside>
+  </main>
+  <footer>
+    <a href="../">Tillroll · Open-source ESC/POS printer emulator</a>
+    <a href="https://github.com/hasana3n/tillroll">View on GitHub</a>
+  </footer>
+</body>
+</html>
