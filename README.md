@@ -5,8 +5,8 @@
   </picture>
 </p>
 
-<p align="center"><b>A virtual receipt printer for developers and QA.</b><br>
-Print from your app or phone over Bluetooth, TCP, serial or USB, and see every receipt dot for dot.</p>
+<p align="center"><b>Tillroll — free ESC/POS thermal printer emulator</b><br>
+Test POS receipts from your phone or desktop without buying a printer or using paper.</p>
 
 <p align="center">
   <a href="https://github.com/hasana3n/tillroll/actions/workflows/ci.yml"><img src="https://github.com/hasana3n/tillroll/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -27,17 +27,25 @@ Print from your app or phone over Bluetooth, TCP, serial or USB, and see every r
   <img src="docs/images/tillroll-window.png" alt="Tillroll showing two receipts that just arrived over TCP, with the arrivals board on the right and the connections on the left" width="100%">
 </p>
 
-Testing receipt printing usually means a real printer, a roll of paper and a lot of walking back and forth.
-Tillroll stands in for the printer. Point your point-of-sale app at it, or print from a phone, and each receipt
-appears on screen exactly as a thermal printer would print it. It answers status queries too, so you can test how
-your app handles an open cover, running out of paper or a cash drawer.
+## Print your first receipt
+
+[Open the browser demo](https://hasana3n.github.io/tillroll/app/) and choose **Print a sample** on the
+empty screen. To run it again, open **Test print → Load sample**. This replaces the receipts on screen.
+The sample runs locally without a printer, a relay or a POS app.
+
+| What do you want to test? | Where to start |
+| --- | --- |
+| Receipt layout, barcodes and QR codes | Use **Test print** in the browser or desktop app. |
+| An Android or iPhone POS app | [Set up Bluetooth](#print-from-a-phone) on Windows or Linux. Use Classic SPP for Android or BLE for compatible iOS apps. |
+| Network printing from your own code | [Run the desktop app](#quick-start) and send ESC/POS bytes to `127.0.0.1:9100`. The [browser version](docs/Browser-App.md) needs a relay for TCP. |
+| An empty paper roll or an open cover | Change the **Printer** state and check how your POS app responds to the status reply. |
 
 ## What it does
 
-- **Acts as a printer on every connection a real one has.** TCP/IP on port 9100, serial, and on Windows and
+- **Connects to your app.** TCP/IP on port 9100, serial, and on Windows and
   Linux a Bluetooth printer for phones: Classic Bluetooth (SPP) for Android apps and Bluetooth LE for iPhone
   apps. In the browser: Web Serial, WebUSB and a TCP relay.
-- **Shows the truth of the print.** Every printer dot is drawn as whole screen pixels, never smoothed. 58 mm and
+- **Renders receipts dot by dot.** Every printer dot is drawn as whole screen pixels, never smoothed. 58 mm and
   80 mm paper, text styles, 1D barcodes, QR, PDF417, DataMatrix, Aztec, bit images and page mode.
 - **Talks back.** Answers `DLE EOT`, `GS r` and Automatic Status Back. Simulate offline, an open cover, low or no
   paper, errors and the cash drawer, and the printer drops jobs while it isn't ready, like real hardware.
@@ -63,12 +71,29 @@ plus `LibUsbDotNet.dll`, which ships beside it under its own licence (LGPL-3.0);
 
 ## Quick start
 
-1. Start Tillroll. It listens on TCP port 9100 straight away.
+1. [Download](#download) and start the desktop app. It listens on TCP port 9100 straight away.
 2. Print to it from your app (as a network printer at `localhost:9100`), or from a terminal:
+
+   **macOS or Linux** with netcat installed
 
    ```sh
    printf 'Hello from Tillroll\n\n\n\035V\000' | nc -w 1 localhost 9100
    ```
+
+   **Windows PowerShell**
+
+   ```powershell
+   $client = [System.Net.Sockets.TcpClient]::new()
+   try {
+       $client.Connect('127.0.0.1', 9100)
+       [byte[]]$job = [Text.Encoding]::ASCII.GetBytes("Hello from Tillroll`n`n`n") + @(29, 86, 0)
+       $client.GetStream().Write($job, 0, $job.Length)
+   } finally {
+       $client.Dispose()
+   }
+   ```
+
+   You should see one receipt reading **Hello from Tillroll**. The last three bytes cut the paper.
 
 3. Open the **Printer** panel (the printer icon on the left) and flip a switch, such as **Cover open**, to see
    what your app does when the printer isn't ready. **Monitor** at the bottom of the rail sends sample jobs and

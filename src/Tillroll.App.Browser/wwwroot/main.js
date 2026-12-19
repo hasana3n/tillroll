@@ -1,5 +1,3 @@
-import { dotnet } from './_framework/dotnet.js'
-
 const is_browser = typeof window != "undefined";
 if (!is_browser) throw new Error(`Expected to be running in a browser`);
 
@@ -10,7 +8,19 @@ const paper = document.getElementById('splash-paper');
 const status = document.getElementById('splash-status');
 const detail = document.getElementById('splash-detail');
 
+const help = document.getElementById('splash-help');
+let failed = false;
+
+// A slow download can still finish. Offer alternatives without cancelling or reloading it.
+const slowStart = setTimeout(() => {
+    if (!splash.classList.contains('splash-close')) {
+        status.textContent = 'Still loading… You can wait or use the desktop app.';
+        help.hidden = false;
+    }
+}, 20000);
+
 function showProgress(loaded, total) {
+    if (failed) return;
     const fraction = total > 0 ? Math.min(loaded / total, 1) : 0;
     paper.style.setProperty('--progress', fraction.toFixed(3));
     paper.setAttribute('aria-valuenow', String(Math.round(fraction * 100)));
@@ -23,6 +33,8 @@ function showProgress(loaded, total) {
 }
 
 function showError(error) {
+    failed = true;
+    help.hidden = false;
     splash.classList.remove('splash-close');
     splash.classList.add('splash-error');
     status.textContent = "The emulator couldn't start. Reload the page to try again.";
@@ -30,12 +42,16 @@ function showError(error) {
 }
 
 try {
+    // Catch failures loading the bootstrap module as well as the runtime itself.
+    const { dotnet } = await import('./_framework/dotnet.js');
     const dotnetRuntime = await dotnet
         .withModuleConfig({ onDownloadResourceProgress: showProgress })
         .withDiagnosticTracing(false)
         .withApplicationArgumentsFromQuery()
         .create();
 
+    status.textContent = 'Starting the emulator…';
+    detail.textContent = '';
     const config = dotnetRuntime.getConfig();
 
     // Wire the shared transports.js delivery slots to the app's [JSExport] callbacks. transports.js loads
@@ -62,4 +78,6 @@ try {
 } catch (e) {
     console.error('Tillroll: startup failed', e);
     showError(e);
+} finally {
+    clearTimeout(slowStart);
 }

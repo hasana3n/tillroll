@@ -78,10 +78,26 @@ html, body {
     max-width: 36rem;
     color: #a1a1aa;
     font-size: 13px;
+    overflow-wrap: anywhere;
+    max-height: 20vh;
+    overflow: auto;
 }
 
 #avalonia-splash.splash-error .splash-status {
     color: #e5566f;
+}
+
+#splash-help {
+    margin: 12px 0 0;
+    font-size: 14px;
+}
+
+#splash-help a {
+    color: #f4f4f5;
+}
+
+@media (max-height: 380px) {
+    .splash-printer { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
