@@ -7,11 +7,39 @@
 <meta name="description" content="Tillroll is a free, open-source virtual ESC/POS receipt printer. Print from your app or phone over Bluetooth, TCP, serial or USB and see every receipt dot for dot.">
 <meta name="theme-color" content="#141416">
 <link rel="canonical" href="https://hasana3n.github.io/tillroll/">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tillroll">
+<meta property="og:image:alt" content="Tillroll ESC/POS emulator with a sample cafe receipt">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Tillroll",
+  "url": "https://hasana3n.github.io/tillroll/",
+  "description": "Virtual ESC/POS receipt printer for testing point-of-sale software over Bluetooth, TCP, serial and USB.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, Linux, macOS, Web",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "downloadUrl": "https://github.com/hasana3n/tillroll/releases/latest",
+  "license": "https://github.com/hasana3n/tillroll/blob/main/LICENSE",
+  "sameAs": "https://github.com/hasana3n/tillroll",
+  "screenshot": "https://hasana3n.github.io/tillroll/img/tillroll-window.png"
+}
+</script>
 <meta property="og:url" content="https://hasana3n.github.io/tillroll/">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Tillroll — Free ESC/POS thermal printer emulator">
 <meta property="og:description" content="Print from your app or phone and see every receipt dot for dot. Windows, Linux, macOS and the browser.">
-<meta property="og:image" content="https://hasana3n.github.io/tillroll/img/tillroll-window.png">
+<meta property="og:image" content="https://hasana3n.github.io/tillroll/tillroll.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://hasana3n.github.io/tillroll/tillroll.png">
 <link rel="icon" href="img/tillroll-app-icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/tillroll-app-icon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +95,7 @@
   section.band { padding: 96px 0; border-top: 1px solid var(--border); }
   h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 18px; }
   .intro { color: var(--muted); max-width: 60ch; margin: 0 0 48px; font-size: 18px; }
+  #guides h2 { margin-bottom: 36px; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
   .steps h3 { font-size: 20px; margin: 0 0 8px; }
   .steps p { margin: 0; color: var(--muted); }
@@ -109,7 +138,7 @@
   <header>
     <a href="./" aria-label="Tillroll home"><img src="img/tillroll-lockup-dark.svg" alt="Tillroll"></a>
     <nav>
-      <a class="wide" href="#how">How it works</a>
+      <a class="wide" href="#guides">Tools and guides</a>
       <a class="optional" href="#phones">Phones</a>
       <a href="https://github.com/hasana3n/tillroll/tree/main/docs">Docs</a>
       <a href="https://github.com/hasana3n/tillroll">GitHub</a>
@@ -119,13 +148,14 @@
   <main>
     <section class="hero">
       <div>
-        <h1>A receipt printer that lives on your screen.</h1>
-        <p class="lead">Test ESC/POS receipts without a thermal printer. Print from a phone over Bluetooth or connect your POS app over TCP, serial or USB.</p>
+        <h1>Test receipt printing without a printer.</h1>
+        <p class="lead">Tillroll is a free ESC/POS emulator. Print from your phone over Bluetooth or send receipts from your POS app over TCP, serial or USB.</p>
         <div class="actions">
           <a class="button primary" href="#download">Download</a>
           <a class="button" href="app/">Try it in the browser</a>
         </div>
         <p class="meta">In the browser, choose <strong>Print a sample</strong> to see your first receipt. No setup required.</p>
+        <p class="meta"><a href="esc-pos-status-decoder/">Decode a status byte</a> · <a href="#guides">Setup guides</a></p>
       </div>
       <div class="slip" aria-hidden="true">
         <div class="head"></div>
@@ -145,6 +175,24 @@
 
     <section class="shot">
       <img src="img/tillroll-window.png" alt="Tillroll showing two receipts that arrived over TCP, with the arrivals board and the connections panel" width="1822" height="1226">
+    </section>
+
+    <section class="band" id="guides">
+      <h2>ESC/POS tools and guides</h2>
+      <div class="steps">
+        <div>
+          <h3><a href="esc-pos-status-decoder/">Status byte decoder</a></h3>
+          <p>Enter a hex reply to see which paper, drawer, cover or error flags are set. Share the exact example with a teammate.</p>
+        </div>
+        <div>
+          <h3><a href="bluetooth-printer-emulator/">Bluetooth from a phone</a></h3>
+          <p>Pair an Android app over SPP or find the BLE service and write characteristic for an iPhone app.</p>
+        </div>
+        <div>
+          <h3><a href="esc-pos-tcp-9100/">Python and Node.js over TCP</a></h3>
+          <p>Send a test job to port 9100, cut the receipt and check the paper sensor from your code.</p>
+        </div>
+      </div>
     </section>
 
     <section class="band" id="how">
@@ -206,7 +254,7 @@
     <p>Tillroll is free and open source under the MIT licence. It builds on
       <a href="https://github.com/danielmeza/CrossEscPosEmulator">CrossEscPosEmulator</a> by Daniel Meza, a cross-platform
       port of <a href="https://github.com/roydejong/EscPosEmulator">EscPosEmulator</a> by Roy de Jong. Thank you both.</p>
-    <p><a href="https://github.com/hasana3n/tillroll">Source</a> · <a href="https://github.com/hasana3n/tillroll/releases">Releases</a> ·
+    <p><a href="https://github.com/hasana3n/tillroll">Star Tillroll on GitHub</a> · <a href="https://github.com/hasana3n/tillroll/releases">Releases</a> ·
       <a href="https://github.com/hasana3n/tillroll/issues">Report a problem</a></p>
   </footer>
 </div>

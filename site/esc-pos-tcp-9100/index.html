@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print a test receipt over TCP port 9100 | Tillroll</title>
+  <meta name="description" content="Send ESC/POS receipts to a virtual network printer on localhost with Python or Node.js. Read a paper sensor reply and reproduce paper-out handling.">
+  <link rel="canonical" href="https://hasana3n.github.io/tillroll/esc-pos-tcp-9100/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tillroll">
+  <meta property="og:title" content="Print a test receipt over TCP port 9100 | Tillroll">
+  <meta property="og:description" content="Send ESC/POS receipts to a virtual network printer on localhost with Python or Node.js. Read a paper sensor reply and reproduce paper-out handling.">
+  <meta property="og:url" content="https://hasana3n.github.io/tillroll/esc-pos-tcp-9100/">
+  <meta property="og:image" content="https://hasana3n.github.io/tillroll/img/tillroll-printer-state.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../img/tillroll-app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+  <header>
+    <a href="../"><img src="../img/tillroll-lockup-dark.svg" alt="Tillroll home"></a>
+    <nav aria-label="Main"><a href="../app/">Demo</a><a href="../#download">Download</a><a href="https://github.com/hasana3n/tillroll">GitHub</a></nav>
+  </header>
+  <main>
+    <article>
+      <div class="eyebrow">Virtual network printer</div>
+      <h1>Print a test receipt over TCP port 9100</h1>
+      <p class="lead">Use Tillroll as a virtual ESC/POS network printer. Send the same bytes your POS app would send to a thermal printer and inspect the receipt on screen.</p>
+      <p>Start <a href="../#download">Tillroll desktop</a> and open <strong>Connections</strong>. For a local test, bind the TCP listener to <code>127.0.0.1</code> on port <code>9100</code>. Restart the listener after changing the address. The <a href="../app/">browser demo</a> can preview samples, but incoming TCP needs a <a href="https://github.com/hasana3n/tillroll/blob/main/docs/Browser-App.md">local relay</a>.</p>
+      <h2 id="python">Python 3 with a paper check</h2>
+      <p>Save this as <code>receipt.py</code> and run <code>python3 receipt.py</code>. It requests the paper sensor byte first and skips the print if the roll is empty.</p>
+      <pre tabindex="0" aria-label="Python receipt example"><code>import socket
+
+with socket.create_connection(("127.0.0.1", 9100), timeout=3) as printer:
+    printer.sendall(bytes.fromhex("10 04 04"))
+    reply = printer.recv(1)
+    if not reply:
+        raise RuntimeError("Printer closed without a reply")
+    print(f"Paper status 0x{reply[0]:02X}")
+    if reply[0] &amp; 0x60:
+        raise SystemExit("Paper out")
+    printer.sendall(b"\x1b@Hello from Python\n\n\n\x1dV\x00")</code></pre>
+      <p>Try it with a full roll, then change the <strong>Printer</strong> panel to paper out and run it again. Expect <code>0x12</code> and a receipt on the first run, then <a href="../esc-pos-status-decoder/?q=4&amp;byte=7E"><code>0x7E</code> and no receipt</a>. Reset the paper state before continuing.</p>
+      <h2 id="node">Node.js with a raw TCP socket</h2>
+      <p>Save this as <code>receipt.mjs</code> and run <code>node receipt.mjs</code>. The final three bytes send a full cut so the next order starts on a new slip.</p>
+      <pre tabindex="0" aria-label="Node.js receipt example"><code>import { createConnection } from 'node:net';
+
+const printer = createConnection({ host: '127.0.0.1', port: 9100 });
+printer.setTimeout(3000, () =&gt; printer.destroy(new Error('Timeout')));
+printer.on('error', error =&gt; {
+  console.error(error.message);
+  process.exitCode = 1;
+});
+printer.once('connect', () =&gt; {
+  printer.end(Buffer.from('\x1b@Hello from Node.js\n\n\n\x1dV\x00', 'ascii'));
+});</code></pre>
+      <h2>Connected but no receipt?</h2>
+      <p>Check the printer state first. A simulated open cover can stop printing even when the socket connects. For a client on a different computer, <code>127.0.0.1</code> points back to the client. Select the host’s private LAN address in Tillroll and use that address on the client. Keep the listener on a trusted network.</p>
+    </article>
+    <aside>
+      <h2>Keep testing</h2>
+      <p><a href="../esc-pos-status-decoder/">ESC/POS status decoder →</a></p>
+      <p><a href="../bluetooth-printer-emulator/">Bluetooth setup for Android and iPhone →</a></p>
+      <p>Found a difference on real hardware? <a href="https://github.com/hasana3n/tillroll/issues/new/choose">Report the printer model and a sample job</a> with any customer details removed.</p>
+    </aside>
+  </main>
+  <footer>
+    <a href="../">Tillroll · Open-source ESC/POS printer emulator</a>
+    <a href="https://github.com/hasana3n/tillroll">View on GitHub</a>
+  </footer>
+</body>
+</html>

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center"><b>Tillroll — free ESC/POS thermal printer emulator</b><br>
-Test POS receipts from your phone or desktop without buying a printer or using paper.</p>
+Test Android and iPhone receipts over Bluetooth, or send ESC/POS jobs to TCP port 9100.</p>
 
 <p align="center">
   <a href="https://github.com/hasana3n/tillroll/actions/workflows/ci.yml"><img src="https://github.com/hasana3n/tillroll/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -19,6 +19,7 @@ Test POS receipts from your phone or desktop without buying a printer or using p
   <a href="#download">Download</a> •
   <a href="#quick-start">Quick start</a> •
   <a href="#print-from-a-phone">Phones</a> •
+  <a href="https://hasana3n.github.io/tillroll/esc-pos-status-decoder/">Status decoder</a> •
   <a href="docs/README.md">Docs</a> •
   <a href="https://hasana3n.github.io/tillroll/app/">Try it in the browser</a>
 </p>
@@ -39,6 +40,12 @@ The sample runs locally without a printer, a relay or a POS app.
 | An Android or iPhone POS app | [Set up Bluetooth](#print-from-a-phone) on Windows or Linux. Use Classic SPP for Android or BLE for compatible iOS apps. |
 | Network printing from your own code | [Run the desktop app](#quick-start) and send ESC/POS bytes to `127.0.0.1:9100`. The [browser version](docs/Browser-App.md) needs a relay for TCP. |
 | An empty paper roll or an open cover | Change the **Printer** state and check how your POS app responds to the status reply. |
+
+## Debug a print job
+
+- [Decode a DLE EOT status byte](https://hasana3n.github.io/tillroll/esc-pos-status-decoder/). Compare [0x16 for the drawer](https://hasana3n.github.io/tillroll/esc-pos-status-decoder/?q=1&byte=16) with [0x16 for the cover](https://hasana3n.github.io/tillroll/esc-pos-status-decoder/?q=2&byte=16). Share a reply using its permalink.
+- [Connect an Android or iPhone POS app](https://hasana3n.github.io/tillroll/bluetooth-printer-emulator/). Check SPP pairing, BLE service discovery and the write and notification characteristics.
+- [Send a receipt with Python or Node.js](https://hasana3n.github.io/tillroll/esc-pos-tcp-9100/). Test TCP port 9100 and simulate paper running out.
 
 ## What it does
 
