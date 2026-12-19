@@ -3,6 +3,8 @@
   <!-- Shared build settings for every project in the repository. Individual projects override the
        target framework (e.g. the desktop WinExe, the net10.0-browser WASM app) as needed. -->
   <PropertyGroup>
+    <!-- Resolve the shared assembly-scoped licence from this file, even for nested projects. -->
+    <SixLaborsLicenseFile Condition="'$(SixLaborsLicenseFile)' == ''">$(MSBuildThisFileDirectory)sixlabors.lic</SixLaborsLicenseFile>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
