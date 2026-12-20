@@ -43,6 +43,20 @@ jobs:
           sudo apt-get install -y -q dbus
           ESCPOS_BT_FAKE_BLUEZ=1 dbus-run-session -- dotnet test tests/Tillroll.Transports.Bluetooth.Tests -c Release --no-build
 
+      - name: Check browser startup with the GitHub Pages publish settings
+        run: |
+          dotnet publish src/Tillroll.App.Browser/Tillroll.App.Browser.csproj \
+            -c Release -p:PublishTrimmed=false -p:CompressionEnabled=false -o publish/browser
+          mkdir -p "$RUNNER_TEMP/site/tillroll"
+          cp -r publish/browser/wwwroot "$RUNNER_TEMP/site/tillroll/app"
+          npm install --prefix "$RUNNER_TEMP/browser-test" --ignore-scripts --no-audit --no-fund playwright-core@1.55.1
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" 2> "$RUNNER_TEMP/browser-server.log" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4173/tillroll/app/ -o /dev/null
+          CHROME_BIN="$(which google-chrome)" NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" \
+            node scripts/browser-startup.cjs
+
       - name: Pack libraries
         run: dotnet pack Tillroll.slnx -c Release --no-build -o artifacts/packages
 
