@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0-browser</TargetFramework>
     <OutputType>Exe</OutputType>
+    <!-- Skia and HarfBuzz must be linked even for untrimmed browser builds. -->
+    <WasmBuildNative>true</WasmBuildNative>
     <!-- [JSImport]/[JSExport] source generators require unsafe code. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
